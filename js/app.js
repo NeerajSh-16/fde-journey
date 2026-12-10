@@ -2,6 +2,7 @@ import { loadState, saveState } from './store.js';
 import { effectiveStartDate, THEMES } from './engine/state.js';
 import { localTodayISO } from './engine/dates.js';
 import { h, announce } from './ui/dom.js';
+import { createSyncController } from './sync.js';
 import { pathView } from './ui/views/path.js';
 import { weekView } from './ui/views/week.js';
 import { todayView } from './ui/views/today.js';
@@ -33,9 +34,18 @@ const ROUTES = [
 const main = document.getElementById('main');
 const banner = document.getElementById('banner');
 
-function showBanner(message) {
-  banner.textContent = message ?? '';
-  banner.hidden = !message;
+function showBanner(message, link) {
+  if (!message) {
+    banner.textContent = '';
+    banner.hidden = true;
+    return;
+  }
+  if (link) {
+    banner.replaceChildren(message, ' ', h('a', { href: link.href }, link.label));
+  } else {
+    banner.textContent = message;
+  }
+  banner.hidden = false;
 }
 
 function parseHash() {
@@ -83,10 +93,44 @@ async function boot() {
   }
   showBanner(loaded.warning);
 
+  let storageError = null;
+  const sync = createSyncController({
+    roadmap,
+    getState: () => ctx.state,
+    replaceState: (next, message) => ctx.replace(next, message),
+    onUpdate: (snap) => {
+      updateTopBanner(snap);
+      if (parseHash().route.id === 'settings' && document.activeElement?.id !== 'sync-config-input') {
+        render({ keepFocus: true });
+      }
+    },
+  });
+
+  function updateTopBanner(snap = sync.snapshot()) {
+    const localMsg = storageError ?? loaded.warning;
+    if (localMsg) {
+      showBanner(localMsg);
+      return;
+    }
+    if (snap.status === 'conflict') {
+      showBanner('Cloud sync found a difference between this browser and your cloud copy.', {
+        href: '#/settings',
+        label: 'Choose which to keep in Settings',
+      });
+      return;
+    }
+    if (snap.status === 'error' && snap.error) {
+      showBanner(snap.error);
+      return;
+    }
+    showBanner(null);
+  }
+
   const ctx = {
     roadmap,
     state: loaded.state,
     ui: {}, // transient view state, never saved
+    sync,
     get today() {
       return localTodayISO();
     },
@@ -96,9 +140,10 @@ async function boot() {
     /** Mutate state, persist, re-render. `after` runs once the new DOM is in place. */
     update(mutator, { message, after, focus } = {}) {
       mutator(ctx.state);
-      const err = saveState(ctx.state);
-      showBanner(err ?? loaded.warning);
-      if (!err) loaded.warning = null;
+      storageError = saveState(ctx.state);
+      if (!storageError) loaded.warning = null;
+      sync.notifyLocalChange();
+      updateTopBanner();
       render({ keepFocus: true });
       if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
       if (message) announce(message);
@@ -133,7 +178,10 @@ async function boot() {
       console.error(err);
       view = h('div', { class: 'card' }, h('h1', null, 'Something went wrong'), h('p', null, err.message));
     }
-    main.replaceChildren(view, h('p', { class: 'footer-note' }, 'Progress is stored only in this browser. Export a backup from Settings.'));
+    const footerText = sync.snapshot().enabled
+      ? 'Progress is stored in this browser and synced to your cloud copy when signed in. Export a backup from Settings.'
+      : 'Progress is stored only in this browser. Export a backup from Settings.';
+    main.replaceChildren(view, h('p', { class: 'footer-note' }, footerText));
     document.title = `${route.title} · ${roadmap.app.title}`;
     if (keepFocus) {
       window.scrollTo(0, scrollY);
@@ -161,6 +209,7 @@ async function boot() {
   });
 
   render();
+  void sync.init();
 }
 
 boot();

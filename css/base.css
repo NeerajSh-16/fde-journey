@@ -468,3 +468,13 @@ h5 { font-size: 0.98rem; margin: 0 0 0.4rem; font-family: inherit; font-weight: 
 .realm.ascend.locked h4 { color: var(--muted); }
 .crossing-list .realm { border-left: 4px solid var(--seal); }
 .crossing-list .realm.complete { border-left-color: var(--good); }
+
+/* ---------- Cloud sync ---------- */
+.mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 0.85rem; }
+.sync-choice {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.75rem;
+  min-width: 0;
+}

@@ -5,6 +5,11 @@ dao-tracker-*.json
 # Secrets (none are needed; this is a guard)
 .env
 .env.*
+firebase-config*.json
+.firebaserc
+firebase.json
+.firebase/
+firestore-debug.log
 
 node_modules/
 .DS_Store

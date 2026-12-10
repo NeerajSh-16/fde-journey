@@ -5,6 +5,8 @@ import { localTodayISO } from './engine/dates.js';
 
 // The key name is kept from v1 so existing progress is found; the schema version lives inside.
 const KEY = 'dao-tracker:v1';
+const SYNC_CONFIG_KEY = 'dao-tracker:sync-config';
+const SYNC_META_KEY = 'dao-tracker:sync-meta';
 
 /** Loads progress, migrating older saves. Returns { state, warning, migratedFrom }. */
 export function loadState(roadmap) {
@@ -49,6 +51,7 @@ export function loadState(roadmap) {
 export function saveState(state) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
+    saveSyncMeta({ localSavedAt: new Date().toISOString() });
     return null;
   } catch (err) {
     return `Progress could not be saved (${err.name === 'QuotaExceededError' ? 'storage is full' : err.message}). Export a backup now.`;
@@ -58,6 +61,80 @@ export function saveState(state) {
 export function clearState() {
   try {
     localStorage.removeItem(KEY);
+    saveSyncMeta({ localSavedAt: new Date().toISOString() });
+    return null;
+  } catch (err) {
+    return err.message;
+  }
+}
+
+/** Saves the current raw local save under `dao-tracker:v1:before-sync:<time>` before replacing it. */
+export function backupBeforeSync(timestamp = Date.now()) {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ok: true, key: null };
+    const backupKey = `${KEY}:before-sync:${timestamp}`;
+    localStorage.setItem(backupKey, raw);
+    return { ok: true, key: backupKey };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+export function loadSyncConfig() {
+  try {
+    const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+    if (!raw) return { enabled: false, config: null };
+    const parsed = JSON.parse(raw);
+    return {
+      enabled: Boolean(parsed?.enabled),
+      config: parsed?.config && typeof parsed.config === 'object' ? parsed.config : null,
+    };
+  } catch {
+    return { enabled: false, config: null };
+  }
+}
+
+export function saveSyncConfig(next) {
+  try {
+    localStorage.setItem(
+      SYNC_CONFIG_KEY,
+      JSON.stringify({ enabled: Boolean(next?.enabled), config: next?.config ?? null }),
+    );
+    return null;
+  } catch (err) {
+    return err.message;
+  }
+}
+
+export function clearSyncConfig() {
+  try {
+    localStorage.removeItem(SYNC_CONFIG_KEY);
+    return null;
+  } catch (err) {
+    return err.message;
+  }
+}
+
+export function loadSyncMeta() {
+  try {
+    const raw = localStorage.getItem(SYNC_META_KEY);
+    if (!raw) return { localSavedAt: null, lastSyncedAt: null, lastSyncedHash: null };
+    const parsed = JSON.parse(raw);
+    return {
+      localSavedAt: typeof parsed?.localSavedAt === 'string' ? parsed.localSavedAt : null,
+      lastSyncedAt: typeof parsed?.lastSyncedAt === 'string' ? parsed.lastSyncedAt : null,
+      lastSyncedHash: typeof parsed?.lastSyncedHash === 'string' ? parsed.lastSyncedHash : null,
+    };
+  } catch {
+    return { localSavedAt: null, lastSyncedAt: null, lastSyncedHash: null };
+  }
+}
+
+export function saveSyncMeta(patch) {
+  try {
+    const current = loadSyncMeta();
+    localStorage.setItem(SYNC_META_KEY, JSON.stringify({ ...current, ...patch }));
     return null;
   } catch (err) {
     return err.message;

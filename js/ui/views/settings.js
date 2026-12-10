@@ -1,4 +1,4 @@
-import { h, field } from '../dom.js';
+import { h, field, announce } from '../dom.js';
 import { showError, confirmAction } from '../components.js';
 import { exportState, readBackup, clearState } from '../../store.js';
 import { emptyState, THEMES } from '../../engine/state.js';
@@ -7,6 +7,236 @@ import { planChangeError, applyPlanChange } from '../../engine/plan.js';
 import { weekRange } from '../../engine/calendar.js';
 
 const THEME_LABELS = { ink: 'Ink-wash night', jade: 'Jade and bronze', star: 'Starfield', dusk: 'Blossom dusk' };
+
+const SYNC_STATUS = {
+  off: { label: 'Off', cls: '' },
+  'needs-config': { label: 'Needs config', cls: '' },
+  connecting: { label: 'Connecting…', cls: 'xp' },
+  'signed-out': { label: 'Signed out', cls: '' },
+  syncing: { label: 'Syncing…', cls: 'xp' },
+  synced: { label: 'Synced', cls: 'good' },
+  conflict: { label: 'Needs choice', cls: 'seal' },
+  offline: { label: 'Offline', cls: '' },
+  error: { label: 'Error', cls: 'seal' },
+};
+
+function formatTimestamp(iso) {
+  if (!iso) return 'Not recorded';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Not recorded';
+  return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function syncConflictBox(ctx, sync, conflict) {
+  const localCard = h(
+    'div',
+    { class: 'sync-choice' },
+    h('div', { class: 'row spread' },
+      h('strong', null, 'This browser'),
+      conflict.newerHint === 'local' ? h('span', { class: 'tag good' }, 'Newer') : null,
+    ),
+    h('p', { class: 'small muted', style: 'margin:.25rem 0' }, `Saved: ${formatTimestamp(conflict.localSavedAt)}`),
+    h('p', { class: 'small', style: 'margin:0 0 .75rem' }, conflict.localSummary.text),
+    h('button', {
+      type: 'button',
+      class: 'primary',
+      onclick: async () => {
+        if (!confirmAction('Replace your cloud copy with this browser\'s progress?')) return;
+        const res = await sync.resolveConflict('keep-local');
+        if (res.ok) announce('Cloud copy updated with this browser\'s progress.');
+        ctx.rerender();
+      },
+    }, 'Keep this browser’s copy'),
+  );
+
+  const cloudCard = h(
+    'div',
+    { class: 'sync-choice' },
+    h('div', { class: 'row spread' },
+      h('strong', null, 'Cloud copy'),
+      conflict.newerHint === 'cloud' ? h('span', { class: 'tag good' }, 'Newer') : null,
+    ),
+    h('p', { class: 'small muted', style: 'margin:.25rem 0' }, `Saved: ${formatTimestamp(conflict.cloudSavedAt)}`),
+    h('p', { class: 'small', style: 'margin:0 0 .75rem' }, conflict.cloudSummary.text),
+    h('button', {
+      type: 'button',
+      onclick: async () => {
+        if (!confirmAction('Replace progress in this browser with the cloud copy? A backup of your current local save will be kept first.')) return;
+        const res = await sync.resolveConflict('use-cloud');
+        if (res.ok) announce('Cloud progress loaded.');
+        ctx.rerender();
+      },
+    }, 'Use cloud copy'),
+  );
+
+  return h(
+    'div',
+    { class: 'warning danger section-gap', role: 'region', 'aria-labelledby': 'sync-conflict-h' },
+    h('strong', { id: 'sync-conflict-h' }, 'Local and cloud progress differ'),
+    h('p', { class: 'small', style: 'margin:.25rem 0 .6rem' }, 'Choose which copy to keep. Neither copy is overwritten automatically, and choosing the cloud copy keeps a local backup first.'),
+    h('div', { class: 'grid grid-2' }, localCard, cloudCard),
+  );
+}
+
+function syncSection(ctx) {
+  const sync = ctx.sync;
+  const snap = sync.snapshot();
+  const badge = SYNC_STATUS[snap.status] ?? SYNC_STATUS.off;
+  const configText = ctx.ui.syncConfigDraft ?? (snap.config ? JSON.stringify(snap.config, null, 2) : '');
+  const configInput = h('textarea', {
+    id: 'sync-config-input',
+    rows: 6,
+    spellcheck: false,
+    autocomplete: 'off',
+    class: 'mono',
+    placeholder: '{\n  "apiKey": "…",\n  "authDomain": "your-project.firebaseapp.com",\n  "projectId": "your-project",\n  "appId": "…"\n}',
+    value: configText,
+    oninput: (e) => {
+      ctx.ui.syncConfigDraft = e.target.value;
+    },
+  });
+
+  const configForm = h(
+    'form',
+    {
+      class: 'section-gap',
+      novalidate: true,
+      onsubmit: async (e) => {
+        e.preventDefault();
+        const res = await sync.saveConfig(configInput.value);
+        if (!res.ok) return showError(configInput, res.error);
+        delete ctx.ui.syncConfigDraft;
+        announce('Firebase config saved. Cloud sync enabled.');
+        ctx.rerender();
+      },
+    },
+    field(
+      'Firebase web config (JSON or snippet)',
+      configInput,
+      'Stored only in this browser under a separate localStorage key. Never committed to the repo.',
+    ),
+    h('button', { type: 'submit', class: 'primary' }, snap.config ? 'Update config & enable sync' : 'Save config & enable sync'),
+  );
+
+  const accountDetails = snap.user
+    ? h('p', { class: 'small' }, `Signed in as ${snap.user.displayName ? `${snap.user.displayName} (${snap.user.email})` : snap.user.email}.`,
+        snap.lastSyncedAt ? ` Last synced ${formatTimestamp(snap.lastSyncedAt)}.` : '')
+    : snap.config
+      ? h('p', { class: 'small muted' }, `Project: ${snap.config.projectId}.${snap.lastSyncedAt ? ` Last synced ${formatTimestamp(snap.lastSyncedAt)}.` : ''}`)
+      : null;
+
+  let controls;
+  if (!snap.enabled) {
+    controls = [
+      h('p', { class: 'small muted' }, 'Optional. While sync is off, Dao Tracker makes zero network requests and loads no cloud SDK.'),
+      snap.config
+        ? h('div', { class: 'row' },
+            h('button', {
+              type: 'button',
+              class: 'primary',
+              onclick: async () => {
+                const res = await sync.turnOn();
+                if (res.ok) announce('Cloud sync turned on.');
+                ctx.rerender();
+              },
+            }, 'Turn on sync'),
+            h('button', {
+              type: 'button',
+              class: 'ghost',
+              onclick: async () => {
+                if (!confirmAction('Remove the saved Firebase config from this browser? Your progress stays untouched.')) return;
+                delete ctx.ui.syncConfigDraft;
+                await sync.turnOff({ forgetConfig: true });
+                announce('Saved Firebase config removed.');
+                ctx.rerender();
+              },
+            }, 'Forget config'),
+          )
+        : null,
+      snap.config
+        ? h('details', { class: 'section-gap' }, h('summary', null, 'Edit saved Firebase config'), configForm)
+        : configForm,
+    ];
+  } else {
+    const actionButtons = h('div', { class: 'row' },
+      !snap.user
+        ? h('button', {
+            type: 'button',
+            class: 'primary',
+            id: 'sync-signin-btn',
+            onclick: async () => {
+              const res = await sync.signIn();
+              if (!res.ok && res.error) announce(res.error);
+              ctx.rerender();
+            },
+          }, 'Sign in with Google')
+        : [
+            h('button', {
+              type: 'button',
+              class: 'primary',
+              disabled: snap.status === 'conflict' || snap.status === 'syncing',
+              onclick: async () => {
+                const res = snap.status === 'error' || snap.status === 'offline' ? await sync.reconcile() : await sync.uploadNow();
+                if (res?.ok) announce('Cloud sync complete.');
+                ctx.rerender();
+              },
+            }, 'Sync now'),
+            h('button', {
+              type: 'button',
+              onclick: async () => {
+                await sync.signOut();
+                announce('Signed out of cloud sync.');
+                ctx.rerender();
+              },
+            }, 'Sign out'),
+          ],
+      h('button', {
+        type: 'button',
+        class: 'ghost',
+        onclick: async () => {
+          await sync.turnOff();
+          announce('Cloud sync turned off. Local progress kept.');
+          ctx.rerender();
+        },
+      }, 'Turn off sync'),
+    );
+
+    const deleteCloudBlock = snap.user
+      ? h('div', { class: 'section-gap' },
+          h('button', {
+            type: 'button',
+            class: 'danger',
+            onclick: async () => {
+              if (!confirmAction('Delete your cloud progress copy from Firestore and turn off sync? Your progress in this browser will not be deleted.')) return;
+              const res = await sync.deleteCloudCopy();
+              if (res.ok) announce('Cloud copy deleted and sync turned off.');
+              ctx.rerender();
+            },
+          }, 'Delete my cloud copy'),
+        )
+      : null;
+
+    controls = [
+      h('p', { class: 'small muted' }, `Firebase SDK v${snap.sdkVersion} (loaded only when sync is on). Changes upload automatically a few seconds after you save.`),
+      actionButtons,
+      snap.status === 'conflict' && snap.conflict ? syncConflictBox(ctx, sync, snap.conflict) : null,
+      deleteCloudBlock,
+      h('details', { class: 'section-gap' }, h('summary', null, 'Firebase config'), configForm),
+    ];
+  }
+
+  return h(
+    'section',
+    { class: 'card', 'aria-labelledby': 'set-sync-h', id: 'sync-section' },
+    h('div', { class: 'card-head' },
+      h('h2', { id: 'set-sync-h' }, 'Cloud sync'),
+      h('span', { class: `tag ${badge.cls}`, id: 'sync-status-badge' }, badge.label),
+    ),
+    accountDetails,
+    snap.error ? h('p', { class: 'error', role: 'alert' }, snap.error) : null,
+    ...controls,
+  );
+}
 
 export function settingsView(ctx) {
   const { roadmap, state, start } = ctx;
@@ -92,6 +322,7 @@ export function settingsView(ctx) {
         }, 'Import'),
       ),
     ),
+    syncSection(ctx),
     h(
       'section',
       { class: 'card', 'aria-labelledby': 'set-xp-h' },
@@ -119,7 +350,8 @@ export function settingsView(ctx) {
         type: 'button',
         class: 'danger',
         onclick: () => {
-          if (!confirmAction('Erase ALL progress in this browser? This cannot be undone.')) return;
+          const syncNote = ctx.sync?.snapshot().enabled ? ' Cloud sync is on — turn off sync first if you want to keep your cloud copy.' : '';
+          if (!confirmAction(`Erase ALL progress in this browser? This cannot be undone.${syncNote}`)) return;
           if (!confirmAction('Last chance. Have you exported a backup?')) return;
           clearState();
           const fresh = emptyState();

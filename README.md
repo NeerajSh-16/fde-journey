@@ -10,8 +10,8 @@ The app loads `data/roadmap.json` with `fetch`, so it has to be served over HTTP
 
 ```sh
 # from the repo folder, with Python 3
-python -m http.server 8000
-# or, with Node: npx serve .
+python -m http.server 8000 --bind 127.0.0.1
+# or via npm: npm run serve
 ```
 
 Then open http://localhost:8000.
@@ -27,7 +27,9 @@ npm run check:data  # fails if data/roadmap.json is out of date with fde-roadmap
 
 ## Private and local-only
 
-This project is never published. It has no git remote, and a `pre-push` hook in `.git/hooks` refuses every push. Don't add a remote, don't upload it to any hosting service, and don't put it on a company GitHub server.
+This project is never published. It runs only on localhost, has no git remote deployment, and a `pre-push` hook in `.git/hooks` refuses every push. Don't add a remote, don't upload the app to any hosting service, and don't put it on a company GitHub server.
+
+By default, **cloud sync is off**: the app makes zero network requests beyond loading its own local files, and your progress stays strictly in your browser. Data leaves the machine **only when you opt in to Cloud sync** in Settings.
 
 ## Back up your progress
 
@@ -43,6 +45,23 @@ Progress lives only in the browser you use. Each device and each browser has its
 - **Keep backups private.** They contain your notes, training log and the names of people who reviewed your code. `.gitignore` already excludes `*backup*.json`.
 - **If storage fails** (private browsing, or storage is full), a banner says so. Export straight away.
 - **If saved data can't be read**, the app keeps a copy under a `dao-tracker:v1:unreadable:<time>` key instead of deleting it.
+
+## Cloud sync (optional)
+
+Sync is **off by default**. Until you turn it on and paste your own Firebase config, the app makes no network calls and never loads the Firebase SDK.
+
+Your browser's `localStorage` remains the main copy, so the app continues to work offline. When sync is on and you sign in with Google, changes are saved to your own Firestore document (`users/{uid}/data/progress`) a couple of seconds after each edit. On startup or sign-in, if your browser and cloud copies differ, Dao Tracker asks which one to keep (showing timestamps and summaries) and saves a local backup under `dao-tracker:v1:before-sync:<time>` before replacing local progress.
+
+### Setup (Firebase Spark free plan)
+
+1. **Create a Firebase project:** go to the [Firebase Console](https://console.firebase.google.com/) and create a project on the free **Spark** plan.
+2. **Enable Google sign-in:** open **Authentication → Sign-in method**, enable **Google**, and check **Authentication → Settings → Authorized domains** to ensure `localhost` (and `127.0.0.1` if you use it) is listed.
+3. **Create Firestore:** open **Firestore Database → Create database**, choose a region, and start in **production mode**.
+4. **Deploy the security rules:** open **Firestore Database → Rules** and paste the contents of `firestore.rules` from this repo, then click **Publish** (or run `firebase deploy --only firestore:rules` locally—never deploy Firebase Hosting). These rules allow reading, writing, and deleting `users/{uid}/data/progress` only when `request.auth.uid == uid`, and deny all other access.
+5. **Copy your web app config:** in **Project Settings → Your apps**, register a Web app (`</>`), and copy the `firebaseConfig` object (never commit it to the repo).
+6. **Connect in Dao Tracker:** open **Settings → Cloud sync**, paste your `firebaseConfig`, click **Save config & enable sync**, and click **Sign in with Google**.
+
+You can turn off sync at any time (**Turn off sync** stops syncing while keeping local progress) or remove the cloud document (**Delete my cloud copy**).
 
 ## Updating from an earlier version
 
@@ -142,7 +161,9 @@ index.html              page shell
 css/                    themes, layout, effects (seal, lightning, cracks, the dusk scene)
 js/engine/              pure game logic, no DOM (tested)
 js/ui/                  DOM helpers, components, the avatar and one module per view
-js/store.js             localStorage, export and import
+js/store.js             localStorage, export, import and pre-sync backups
+js/sync.js              optional Firebase sync controller (dynamically loaded on opt-in)
+firestore.rules         Firestore security rules (per-user read/write)
 data/roadmap.json       generated content
 tools/                  generator, game-layer config and scroll extras
 tests/                  node:test unit tests
@@ -161,7 +182,7 @@ tests/                  node:test unit tests
 
 ## Privacy
 
-It runs only on localhost. There's no network access beyond loading its own files, and no analytics, accounts, keys or tokens. Nothing in this repo is company data. The allies list stores reviewer names only in your browser and in your backups.
+It runs only on localhost. There are no analytics or tracking, and no keys or tokens are stored in the repository. Data leaves your machine **only when optional cloud sync is turned on** (using your own Firebase project and credentials stored only in your browser's `localStorage`). The allies list stores reviewer names only in your saves and backups.
 
 ---
 
