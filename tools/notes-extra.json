@@ -1,0 +1,107 @@
+{
+  "$comment": "Enriches the concept notes in fde-roadmap.md into Sect scrolls. Each needs 1 extra 'Check yourself' question (the roadmap gives 2), a next step, tags and related note ids.",
+  "notes": {
+    "1": {
+      "tags": ["role", "customers", "communication"],
+      "related": ["2b", "13", "16"],
+      "extraQuestion": "Name the four parts of the FDE loop, and one thing you would do in each for a support team drowning in email.",
+      "nextStep": "Read Note 3, then start P0 (Week 1)."
+    },
+    "2": {
+      "tags": ["http", "apis", "web"],
+      "related": ["2b", "5", "16"],
+      "extraQuestion": "Which of GET, POST, PUT and DELETE are idempotent, and what does that mean in plain words?",
+      "nextStep": "Call a public API with httpx, timeouts and error handling (Week 3)."
+    },
+    "2b": {
+      "tags": ["integration", "workato", "python"],
+      "related": ["2", "3", "10", "14"],
+      "extraQuestion": "How would you rebuild a Workato error monitor with retries in Python?",
+      "nextStep": "Rebuild one recipe's logic with fake data while building P1 (Week 3)."
+    },
+    "3": {
+      "tags": ["python", "memory", "data-structures"],
+      "related": ["4", "2b"],
+      "extraQuestion": "After b = a.copy() on a list of lists, is b[0] the same object as a[0]? Why?",
+      "nextStep": "Use dicts for the counts in the P0 CLI (Week 1)."
+    },
+    "4": {
+      "tags": ["dsa", "complexity"],
+      "related": ["3"],
+      "extraQuestion": "What is the Big-O of checking every pair in a list, and how can sorting first help?",
+      "nextStep": "Solve one hash-map problem and say its Big-O out loud."
+    },
+    "5": {
+      "tags": ["backend", "fastapi", "pydantic", "apis"],
+      "related": ["2", "6", "7", "10"],
+      "extraQuestion": "What is the difference between a path parameter, a query parameter and a request body?",
+      "nextStep": "Build P2's POST /tickets with a response model (Week 5)."
+    },
+    "6": {
+      "tags": ["git", "tooling", "collaboration"],
+      "related": ["7", "16"],
+      "extraQuestion": "In plain words, what is the difference between git merge and git rebase?",
+      "nextStep": "Use one branch per feature for P2 and open a pull request to yourself."
+    },
+    "7": {
+      "tags": ["docker", "deployment", "tooling"],
+      "related": ["5", "6", "16"],
+      "extraQuestion": "Why does copying requirements.txt before your code make rebuilds faster?",
+      "nextStep": "Dockerize P2 and run it on port 7860 (Week 6)."
+    },
+    "8": {
+      "tags": ["llm", "ai", "tokens"],
+      "related": ["9", "10", "11"],
+      "extraQuestion": "Why can the same prompt give different answers, and how do you make it more repeatable?",
+      "nextStep": "Run the same input at three temperatures (Week 7)."
+    },
+    "9": {
+      "tags": ["llm", "prompting"],
+      "related": ["8", "10", "15"],
+      "extraQuestion": "What should a prompt tell the model to do when it doesn't know, and why?",
+      "nextStep": "Write P3's summarize prompt with tags and two examples (Week 7)."
+    },
+    "10": {
+      "tags": ["llm", "tools", "structured-output"],
+      "related": ["5", "9", "13", "14"],
+      "extraQuestion": "In the tool-calling loop, who actually runs the tool, and what goes back to the model?",
+      "nextStep": "Add lookup_customer(id) to P3 (Week 8)."
+    },
+    "11": {
+      "tags": ["embeddings", "retrieval", "ai"],
+      "related": ["8", "12"],
+      "extraQuestion": "What does a cosine similarity close to 1 tell you about two pieces of text?",
+      "nextStep": "Compute cosine similarity by hand before using Chroma (Week 9)."
+    },
+    "12": {
+      "tags": ["rag", "retrieval", "evals"],
+      "related": ["11", "14", "15"],
+      "extraQuestion": "When should a RAG system answer \"I don't know\"?",
+      "nextStep": "Build P4's eval set of 25 questions with expected chunks (Week 10)."
+    },
+    "13": {
+      "tags": ["agents", "llm", "design"],
+      "related": ["1", "10", "14"],
+      "extraQuestion": "What limits should every agent loop have, and why?",
+      "nextStep": "Decide workflow or agent for ticket triage, and write down why (Week 11)."
+    },
+    "14": {
+      "tags": ["mcp", "tools", "integration"],
+      "related": ["2b", "10", "13"],
+      "extraQuestion": "What three kinds of things can an MCP server expose?",
+      "nextStep": "Build the P5 MCP server with search_policies and get_ticket (Week 11)."
+    },
+    "15": {
+      "tags": ["evals", "quality", "ai"],
+      "related": ["9", "12", "16"],
+      "extraQuestion": "Why read failures by hand instead of only tracking the score?",
+      "nextStep": "Write the capstone's 30-case pass/fail rubric (Week 14)."
+    },
+    "16": {
+      "tags": ["production", "reliability", "security"],
+      "related": ["2", "7", "15"],
+      "extraQuestion": "What is idempotency, and how would you stop a retried request from creating two refunds?",
+      "nextStep": "Harden P3 and P4 with timeouts, logging and a /health endpoint (Week 12)."
+    }
+  }
+}

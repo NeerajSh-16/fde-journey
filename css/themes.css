@@ -1,0 +1,114 @@
+/* Three themes, all dark. Every text token keeps at least 4.5:1 contrast on --surface. */
+
+:root,
+[data-theme='ink'] {
+  /* Ink-wash night: dark rice paper, misty mountains, gold and vermilion. */
+  --bg: #121117;
+  --surface: #1c1a22;
+  --surface-2: #26232d;
+  --line: #3b3745;
+  --text: #ede6d4;
+  --muted: #b7ad99;
+  --accent: #e2b955;        /* gold */
+  --accent-ink: #1a1408;    /* text on accent */
+  --seal: #c8442c;          /* vermilion, for marks and the seal */
+  --seal-text: #ff9479;     /* vermilion legible as text */
+  --good: #8fd0a8;
+  --warn: #f2bd62;
+  --danger: #ff9479;
+  --mount-1: #24212b;
+  --mount-2: #1d1b24;
+  --mount-3: #17161d;
+  --mist: #a59f94;
+  --paper-opacity: 0.07;
+  --sky: radial-gradient(1200px 500px at 80% -10%, rgba(226, 185, 85, 0.08), transparent 60%),
+         radial-gradient(900px 400px at 10% 0%, rgba(200, 68, 44, 0.07), transparent 60%);
+}
+
+[data-theme='jade'] {
+  /* Jade and bronze. */
+  --bg: #0c1c18;
+  --surface: #12291f;
+  --surface-2: #19352b;
+  --line: #2c4c40;
+  --text: #e6f1ea;
+  --muted: #a7c5b6;
+  --accent: #74d6b0;        /* jade */
+  --accent-ink: #062018;
+  --seal: #b9532f;
+  --seal-text: #f2a27c;
+  --good: #74d6b0;
+  --warn: #e7b76a;
+  --danger: #f2a27c;
+  --mount-1: #173229;
+  --mount-2: #132a22;
+  --mount-3: #0f221c;
+  --mist: #8fb7a6;
+  --paper-opacity: 0.05;
+  --sky: radial-gradient(1000px 450px at 85% -10%, rgba(201, 138, 75, 0.14), transparent 60%),
+         radial-gradient(900px 400px at 5% 0%, rgba(116, 214, 176, 0.08), transparent 60%);
+}
+
+[data-theme='star'] {
+  /* Starfield. */
+  --bg: #070915;
+  --surface: #10142a;
+  --surface-2: #171d3a;
+  --line: #2b3360;
+  --text: #e8ecff;
+  --muted: #a9b3dc;
+  --accent: #ffd27a;        /* starlight gold */
+  --accent-ink: #1a1305;
+  --seal: #b8384f;
+  --seal-text: #ff9fb0;
+  --good: #8fe0c0;
+  --warn: #ffd27a;
+  --danger: #ff9fb0;
+  --mount-1: #121735;
+  --mount-2: #0e132b;
+  --mount-3: #0b0f22;
+  --mist: #7d87c9;
+  --paper-opacity: 0;
+  --sky: radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+         radial-gradient(1px 1px at 120px 80px, #cfd8ff, transparent),
+         radial-gradient(1.5px 1.5px at 200px 160px, #fff, transparent),
+         radial-gradient(1px 1px at 280px 40px, #ffe7b0, transparent),
+         radial-gradient(1px 1px at 330px 200px, #fff, transparent),
+         radial-gradient(1.5px 1.5px at 60px 220px, #dfe6ff, transparent),
+         radial-gradient(800px 400px at 70% 0%, rgba(120, 100, 255, 0.12), transparent 60%);
+}
+
+[data-theme='star'] body {
+  background-size: 360px 260px, 360px 260px, 360px 260px, 360px 260px, 360px 260px, 360px 260px, 100% 100%;
+}
+
+[data-theme='dusk'] {
+  /* Blossom dusk: a sunset from deep rose to amber, blossoms and drifting petals.
+     The scene (branch, petals, silhouette) is in effects.css; text always sits on
+     opaque plum surfaces, never directly on the bright part of the gradient. */
+  --bg: #2b1030;
+  --surface: #2a1226;
+  --surface-2: #3a1a33;
+  --line: #66395a;
+  --text: #fff1e8;
+  --muted: #ebc6ba;
+  --accent: #ffbf69;        /* amber */
+  --accent-ink: #2a1206;
+  --seal: #b8384f;
+  --seal-text: #ffa9b6;
+  --good: #a4e6bd;
+  --warn: #ffcf7a;
+  --danger: #ffa9b6;
+  --mount-1: #2a0e26;
+  --mount-2: #43163a;
+  --mount-3: #6a2545;
+  --mist: #f2a07a;
+  --paper-opacity: 0.035;
+  /* Sky and low sun, painted as the page background (fixed), behind the mountains. */
+  --sky: radial-gradient(circle at 26% 70%, rgba(255, 228, 165, 0.95) 0 3.2rem, rgba(255, 196, 120, 0.4) 5.5rem, transparent 9rem),
+         linear-gradient(180deg, #2c0d2d 0%, #5b1b47 20%, #9a2f55 42%, #d65a4c 64%, #ee9449 82%, #f7c36c 100%);
+  --branch: #2c0f25;
+  --petal-1: #ffc4d3;
+  --petal-2: #f59fb7;
+  --petal-3: #ffe0e8;
+}

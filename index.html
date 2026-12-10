@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ink">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A personal cultivation record of a 16-week study roadmap.">
+  <title>Dao Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='4' fill='%23c8442c'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f3e6c8' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="backdrop" aria-hidden="true">
+    <svg class="mountains" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <defs>
+        <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--mist)" stop-opacity="0"/>
+          <stop offset="1" stop-color="var(--mist)" stop-opacity=".55"/>
+        </linearGradient>
+      </defs>
+      <path class="m3" d="M0 190 L90 120 L160 160 L260 70 L360 150 L430 110 L520 170 L640 60 L760 150 L840 110 L930 160 L1040 80 L1130 140 L1200 110 L1200 300 L0 300Z"/>
+      <rect y="120" width="1200" height="120" fill="url(#mist)"/>
+      <path class="m2" d="M0 230 L120 170 L210 210 L330 140 L450 220 L560 180 L690 230 L800 160 L930 220 L1050 170 L1200 220 L1200 300 L0 300Z"/>
+      <rect y="190" width="1200" height="80" fill="url(#mist)"/>
+      <path class="m1" d="M0 270 L150 230 L300 262 L470 222 L620 268 L780 235 L960 265 L1100 238 L1200 258 L1200 300 L0 300Z"/>
+    </svg>
+  </div>
+  <div class="scene" id="scene" aria-hidden="true" hidden></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-seal" aria-hidden="true"></span>
+      <div>
+        <p class="brand-title" id="app-title">Dao Tracker</p>
+        <p class="brand-sub" id="app-subtitle"></p>
+      </div>
+    </div>
+    <nav aria-label="Main">
+      <ul class="nav" id="nav"></ul>
+    </nav>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+  <main id="main" tabindex="-1">
+    <p class="loading">Gathering qi…</p>
+  </main>
+
+  <div id="live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="fx" class="fx-layer" aria-hidden="true"></div>
+
+  <noscript><p class="banner">Dao Tracker needs JavaScript to run.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

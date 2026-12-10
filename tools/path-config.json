@@ -1,0 +1,400 @@
+{
+  "$comment": "Gamification layer merged with fde-roadmap.md by tools/build-roadmap.mjs. Edit this file, then re-run `npm run build:data`.",
+  "app": {
+    "title": "Dao Tracker",
+    "subtitle": "A cultivation record of the FDE path"
+  },
+  "calendar": {
+    "defaultStartDate": "2026-12-07",
+    "weekStartsOn": 1,
+    "weekLength": 7,
+    "reviewDayOfWeek": 7
+  },
+  "migrations": {
+    "v1DefaultStartDate": "2026-12-10"
+  },
+  "bodyTempering": {
+    "types": ["gym", "run", "walk", "yoga", "sport", "other"],
+    "intensities": [
+      { "id": "easy", "label": "Easy", "multiplier": 1 },
+      { "id": "medium", "label": "Medium", "multiplier": 1.5 },
+      { "id": "hard", "label": "Hard", "multiplier": 2 }
+    ],
+    "levels": [
+      { "name": "Mortal Body", "points": 0 },
+      { "name": "Tempered Skin", "points": 300 },
+      { "name": "Iron Sinew", "points": 900 },
+      { "name": "Bronze Bone", "points": 1800 },
+      { "name": "Jade Marrow", "points": 3000 },
+      { "name": "Golden Blood", "points": 4500 }
+    ],
+    "defaultTarget": { "kind": "sessions", "value": 3 },
+    "inactivityDays": 7
+  },
+  "avatar": {
+    "robes": [
+      { "id": "indigo", "label": "Indigo", "color": "#3b4a8a" },
+      { "id": "crimson", "label": "Crimson", "color": "#8a2f2f" },
+      { "id": "jade", "label": "Jade", "color": "#2f7a5f" },
+      { "id": "ivory", "label": "Ivory", "color": "#d9d0bb" },
+      { "id": "charcoal", "label": "Charcoal", "color": "#3a3a40" },
+      { "id": "plum", "label": "Plum", "color": "#5e3566" }
+    ],
+    "hairStyles": [
+      { "id": "topknot", "label": "Topknot" },
+      { "id": "long", "label": "Long and loose" },
+      { "id": "short", "label": "Short" },
+      { "id": "braid", "label": "Braid" }
+    ],
+    "hairColors": [
+      { "id": "black", "label": "Black", "color": "#17151a" },
+      { "id": "brown", "label": "Brown", "color": "#5a3a24" },
+      { "id": "silver", "label": "Silver", "color": "#c9c9d1" }
+    ],
+    "skinTones": [
+      { "id": "light", "label": "Light", "color": "#f1d3b8" },
+      { "id": "medium", "label": "Medium", "color": "#d4a27c" },
+      { "id": "tan", "label": "Tan", "color": "#a8754e" },
+      { "id": "deep", "label": "Deep", "color": "#6e4630" }
+    ],
+    "artifacts": [
+      { "id": "brush", "label": "Brush" },
+      { "id": "sword", "label": "Sword" },
+      { "id": "scroll", "label": "Scroll" }
+    ],
+    "auras": [
+      { "label": "Faint mist", "aura": "#cfd6e0", "trim": "#9a9a9a", "sky": ["#1d2230", "#2b3247"] },
+      { "label": "Jade breath", "aura": "#6fd3ad", "trim": "#6fd3ad", "sky": ["#10261f", "#1e4a3b"] },
+      { "label": "Golden core", "aura": "#f0c75e", "trim": "#e2b955", "sky": ["#2a1d0c", "#5a3c12"] },
+      { "label": "Violet soul", "aura": "#b79cff", "trim": "#cdb8ff", "sky": ["#140f2e", "#2e2160"] },
+      { "label": "Radiant sky", "aura": "#fff3c4", "trim": "#ffffff", "sky": ["#0b1030", "#3b2a6a"] }
+    ]
+  },
+  "targets": {
+    "weeklyHours": 20,
+    "totalHours": 320,
+    "dsaProblems": 75
+  },
+  "xp": {
+    "learn": 5,
+    "cert": 5,
+    "build": 0,
+    "dsa": 0,
+    "dsaAlone": 10,
+    "dsaHints": 5,
+    "doneWhen": 50,
+    "projectShipped": 100,
+    "tribulation": 200
+  },
+  "warnings": {
+    "unstableFoundationPoints": 30,
+    "crackZeroDays": 3,
+    "behindCutScopeDays": 7
+  },
+  "grades": ["A", "B", "C", "D", "F"],
+  "subStages": ["Early", "Middle", "Late", "Peak"],
+  "realmNames": ["Qi Condensation", "Foundation Establishment", "Core Formation", "Nascent Soul"],
+  "projectNames": {
+    "Cap": "Capstone"
+  },
+  "steps": [
+    {
+      "id": "step-1",
+      "name": "First Step",
+      "subtitle": "The 16-week roadmap",
+      "usesRoadmap": true
+    },
+    {
+      "id": "step-2",
+      "name": "Second Step",
+      "subtitle": "To be defined",
+      "description": "To be defined: for example, a first job offer."
+    },
+    {
+      "id": "step-3",
+      "name": "Third Step",
+      "subtitle": "To be defined",
+      "description": "To be defined: for example, a first production deploy at a customer."
+    },
+    {
+      "id": "step-4",
+      "name": "Fourth Step",
+      "subtitle": "To be defined",
+      "description": "To be defined."
+    },
+    {
+      "id": "step-5",
+      "name": "Fifth Step",
+      "subtitle": "To be defined",
+      "description": "To be defined."
+    }
+  ],
+  "ascensionSeed": {
+    "$comment": "The path beyond the 16-week roadmap. This seed is copied into data/roadmap.json once; after that, edit the 'ascension' section of data/roadmap.json directly (npm run build:data keeps your edits). Nodes unlock in this order. Replace every 'To be defined' to make a realm or crossing claimable. To add realms to a later step, insert more nodes with kind 'realm' and that step's id.",
+    "placeholder": "To be defined",
+    "nodes": [
+      {
+        "id": "soul-formation",
+        "kind": "realm",
+        "step": "step-1",
+        "name": "Soul Formation",
+        "description": "To be defined",
+        "stages": [
+          {
+            "name": "Early",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Middle",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Late",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Peak",
+            "goal": "To be defined"
+          }
+        ],
+        "trial": {
+          "id": "trial-soul-formation",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "soul-transformation",
+        "kind": "realm",
+        "step": "step-1",
+        "name": "Soul Transformation",
+        "description": "To be defined",
+        "stages": [
+          {
+            "name": "Early",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Middle",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Late",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Peak",
+            "goal": "To be defined"
+          }
+        ],
+        "trial": {
+          "id": "trial-soul-transformation",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "ascendant",
+        "kind": "realm",
+        "step": "step-1",
+        "name": "Ascendant",
+        "description": "To be defined",
+        "stages": [
+          {
+            "name": "Early",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Middle",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Late",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Peak",
+            "goal": "To be defined"
+          }
+        ],
+        "trial": {
+          "id": "trial-ascendant",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "crossing-1-2",
+        "kind": "transition",
+        "from": "step-1",
+        "to": "step-2",
+        "name": "First Crossing",
+        "description": "To be defined",
+        "trial": {
+          "id": "trial-crossing-1-2",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "step-2-realm-1",
+        "kind": "realm",
+        "step": "step-2",
+        "name": "To be defined",
+        "description": "To be defined",
+        "stages": [
+          {
+            "name": "Early",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Middle",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Late",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Peak",
+            "goal": "To be defined"
+          }
+        ],
+        "trial": {
+          "id": "trial-step-2-realm-1",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "crossing-2-3",
+        "kind": "transition",
+        "from": "step-2",
+        "to": "step-3",
+        "name": "Second Crossing",
+        "description": "To be defined",
+        "trial": {
+          "id": "trial-crossing-2-3",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "step-3-realm-1",
+        "kind": "realm",
+        "step": "step-3",
+        "name": "To be defined",
+        "description": "To be defined",
+        "stages": [
+          {
+            "name": "Early",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Middle",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Late",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Peak",
+            "goal": "To be defined"
+          }
+        ],
+        "trial": {
+          "id": "trial-step-3-realm-1",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "crossing-3-4",
+        "kind": "transition",
+        "from": "step-3",
+        "to": "step-4",
+        "name": "Third Crossing",
+        "description": "To be defined",
+        "trial": {
+          "id": "trial-crossing-3-4",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "step-4-realm-1",
+        "kind": "realm",
+        "step": "step-4",
+        "name": "To be defined",
+        "description": "To be defined",
+        "stages": [
+          {
+            "name": "Early",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Middle",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Late",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Peak",
+            "goal": "To be defined"
+          }
+        ],
+        "trial": {
+          "id": "trial-step-4-realm-1",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "crossing-4-5",
+        "kind": "transition",
+        "from": "step-4",
+        "to": "step-5",
+        "name": "Fourth Crossing",
+        "description": "To be defined",
+        "trial": {
+          "id": "trial-crossing-4-5",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      },
+      {
+        "id": "step-5-realm-1",
+        "kind": "realm",
+        "step": "step-5",
+        "name": "To be defined",
+        "description": "To be defined",
+        "stages": [
+          {
+            "name": "Early",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Middle",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Late",
+            "goal": "To be defined"
+          },
+          {
+            "name": "Peak",
+            "goal": "To be defined"
+          }
+        ],
+        "trial": {
+          "id": "trial-step-5-realm-1",
+          "name": "To be defined",
+          "description": "To be defined"
+        }
+      }
+    ]
+  }
+}

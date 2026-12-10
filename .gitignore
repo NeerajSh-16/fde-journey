@@ -1,0 +1,15 @@
+# Progress backups may contain your notes and reviewer names. Keep them out of the repo.
+*backup*.json
+dao-tracker-*.json
+
+# Secrets (none are needed; this is a guard)
+.env
+.env.*
+
+node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local visual QA harness (synthetic data only)
+_qa/

@@ -1,0 +1,188 @@
+/* Seal stamp, lightning and cracks. All original CSS/SVG.
+   Flashes stay under 3 per second (WCAG 2.3.1). Everything turns off under reduced motion. */
+
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+/* ----- Seal stamp ----- */
+.fx-seal-wrap { position: relative; display: grid; place-items: center; }
+.fx-seal {
+  width: min(52vw, 220px);
+  aspect-ratio: 1;
+  animation: seal-stamp 1.5s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.fx-seal svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.5)); }
+.fx-ink {
+  position: absolute;
+  width: min(60vw, 260px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid var(--seal);
+  animation: ink-ring 0.9s 0.35s ease-out both;
+}
+@keyframes seal-stamp {
+  0%   { transform: scale(2.6) rotate(-24deg); opacity: 0; }
+  28%  { transform: scale(0.94) rotate(-9deg); opacity: 1; }
+  36%  { transform: scale(1.04) rotate(-9deg); }
+  44%  { transform: scale(1) rotate(-9deg); }
+  82%  { transform: scale(1) rotate(-9deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-9deg); opacity: 0; }
+}
+@keyframes ink-ring {
+  from { transform: scale(0.4); opacity: 0.8; }
+  to   { transform: scale(1.4); opacity: 0; }
+}
+
+/* ----- Lightning ----- */
+.fx-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 20%, rgba(220, 230, 255, 0.55), rgba(120, 140, 255, 0.15) 45%, transparent 70%);
+  animation: flash 1.2s ease-out both;
+}
+.fx-bolts { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fx-bolts path {
+  fill: none;
+  stroke: #eef2ff;
+  stroke-width: 3;
+  stroke-linejoin: bevel;
+  filter: drop-shadow(0 0 6px #9fb4ff) drop-shadow(0 0 14px #6b7cff);
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: bolt 1.2s ease-out both;
+}
+.fx-bolts path:nth-child(2) { animation-delay: 0.5s; stroke-width: 2; }
+.fx-breakthrough {
+  position: relative;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-size: clamp(1.4rem, 6vw, 2.4rem);
+  color: var(--accent);
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.9);
+  text-align: center;
+  padding: 0 1rem;
+  animation: rise 2.2s ease-out both;
+}
+/* Two flashes in 1.2 s: below the 3-per-second threshold. */
+@keyframes flash {
+  0% { opacity: 0; } 8% { opacity: 1; } 22% { opacity: 0.1; }
+  50% { opacity: 0.8; } 100% { opacity: 0; }
+}
+@keyframes bolt {
+  0% { stroke-dashoffset: 900; opacity: 1; }
+  25% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(12px); }
+  25%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* ----- Cracks on the current stage ----- */
+.cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cracks path {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 1.5;
+  opacity: 0.45;
+  stroke-dasharray: 400;
+  stroke-dashoffset: 400;
+  animation: crack 1.6s ease-out forwards;
+}
+.cracks path:nth-child(2) { animation-delay: 0.3s; }
+.cracks path:nth-child(3) { animation-delay: 0.6s; }
+@keyframes crack { to { stroke-dashoffset: 0; } }
+.stage-card.cracked { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+
+/* ----- Reduced motion ----- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .fx-flash, .fx-bolts, .fx-ink { display: none; }
+  .fx-seal { animation: none; transform: rotate(-9deg); }
+  .fx-breakthrough { animation: none; }
+  .cracks path { animation: none; stroke-dashoffset: 0; }
+}
+
+@media (forced-colors: active) {
+  .bar-fill, .reality-seg.done { background: Highlight; }
+  .reality-marker { background: CanvasText; }
+}
+
+/* ----- Blossom dusk scene (original CSS + SVG art; see js/ui/scene.js) -----
+   The sky and sun are the page background (themes.css). The scene comes after
+   the mountains in the page, so the branch, figure and petals paint over them,
+   and all of it stays below the content (z-index 1). */
+.scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene[hidden] { display: none; }
+.scene-branch {
+  position: absolute; z-index: 0; top: 0; right: 0;
+  width: min(78vw, 640px); height: auto;
+  opacity: 0.92;
+}
+.scene-figure {
+  position: absolute; z-index: 0;
+  right: 9%; bottom: 6.5vh;
+  /* On wide screens, stand in the margin beside the content column. */
+  right: max(9%, min(calc((100vw - 64rem) / 2 - 175px), 9vw));
+  height: clamp(110px, 20vh, 190px);
+  opacity: 0.94;
+}
+.scene-figure svg { height: 100%; width: auto; display: block; filter: brightness(0) saturate(0); }
+.petals { position: absolute; inset: 0; z-index: 0; }
+.petal {
+  position: absolute; top: -6vh; left: var(--x);
+  width: var(--size); height: calc(var(--size) * 0.8);
+  background: radial-gradient(circle at 30% 30%, var(--petal-3), var(--petal-2) 70%);
+  border-radius: 80% 0 80% 0;
+  opacity: 0.85;
+  animation: petal-fall var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+.petal:nth-child(3n) { background: radial-gradient(circle at 30% 30%, var(--petal-3), var(--petal-1) 70%); }
+@keyframes petal-fall {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(calc(var(--drift) * 0.6), 28vh) rotate(calc(var(--spin) * 120deg)); }
+  50%  { transform: translate(calc(var(--drift) * -0.2), 56vh) rotate(calc(var(--spin) * 230deg)); }
+  75%  { transform: translate(var(--drift), 84vh) rotate(calc(var(--spin) * 330deg)); }
+  100% { transform: translate(calc(var(--drift) * 0.4), 112vh) rotate(calc(var(--spin) * 420deg)); }
+}
+
+/* Text never sits directly on the gradient: anything outside a card gets an opaque plate. */
+[data-theme='dusk'] .card { background: var(--surface); }
+/* Locked realms are dimmed by colour, not opacity, so the bright sky never shows through. */
+[data-theme='dusk'] .realm.locked { opacity: 1; }
+[data-theme='dusk'] .nav a:not([aria-current='page']) { background: var(--surface); }
+[data-theme='dusk'] :is(.brand > div, .footer-note, .stack > :is(h1, h2, h3, h4, p)):not(.card *, .card, .visually-hidden) {
+  background: var(--surface);
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+}
+[data-theme='dusk'] .footer-note { margin-left: auto; margin-right: auto; }
+[data-theme='dusk'] .banner { background: var(--surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Petals stop: they rest where they are, scattered down the sky. */
+  .petal { animation: none !important; transform: translate(calc(var(--drift) * 0.3), var(--rest)) rotate(calc(var(--spin) * 40deg)); }
+}
+@media (forced-colors: active) {
+  .scene { display: none; }
+}
